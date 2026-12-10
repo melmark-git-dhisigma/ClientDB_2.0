@@ -14,7 +14,8 @@
     $("#tblContacList tr:odd").css("background-color", "#F3F3F3");
 
     function checkStudentStatus() {
-        var discharged = $("#staticTab").find("span").html();
+        var discharged = $("#staticTab").find("span").text() || "";
+
         if (discharged.includes("Discharge")) {
             //var status = document.getElementById("hfStudentStatus").value;
             //if (status === "D") {
