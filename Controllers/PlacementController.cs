@@ -99,7 +99,7 @@ namespace ClientDB.Controllers
                 int classId = Convert.ToInt32(model.LocationId);
                 var stMaxCount = dbobj.Classes.Where(x => x.ClassId == classId && x.ActiveInd == "A").SingleOrDefault();
 
-                if (stMaxCount.MaxStudents == null || stMaxCount.MaxStudents.ToString() == "0")
+                if (stMaxCount.MaxStudents == null || stMaxCount.MaxStudents == 0)
                 {
                     result = objFuns.SavePlacementData(dbobj,model);
 
@@ -107,12 +107,40 @@ namespace ClientDB.Controllers
                 else
                 {
 
-                    var nofStudents = dbobj.StdtClasses.Where(x => x.ClassId == classId && x.ActiveInd == "A").Count();
+                    var activePlacementStudentIds = dbobj.Placements
+                        .Where(p => p.Location == classId
+                                 && p.Status == 1
+                                 && (p.EndDate == null || p.EndDate >= DateTime.Today))
+                        .Select(p => p.StudentPersonalId)
+                        .Distinct()
+                        .ToList();
+
+                    var nofStudents = dbobj.StdtClasses
+                        .Where(sc => sc.ClassId == classId
+                                  && sc.ActiveInd == "A"
+                                  && activePlacementStudentIds.Contains(sc.StdtId))
+                        .Select(sc => sc.StdtId)
+                        .Distinct()
+                        .Count();
                     if (model.Id != 0)
                     {
 
-                        Placement placement = new Placement();
-                        placement = dbobj.Placements.Where(objPlacement => objPlacement.PlacementId == model.Id && objPlacement.StudentPersonalId == ClientID).SingleOrDefault();
+                        var placement = dbobj.Placements
+                            .Where(objPlacement =>
+                                objPlacement.PlacementId == model.Id &&
+                                objPlacement.StudentPersonalId == ClientID)
+                            .SingleOrDefault();
+
+                        if (placement == null)
+                        {
+                            return Content(Newtonsoft.Json.JsonConvert.SerializeObject(new
+                            {
+                                logicError = true,
+                                id = model.Id,
+                                ErrorMsg = "Placement not found."
+                            }));
+                        }
+
                         if (placement.Location == classId)
                         {
                             result = objFuns.SavePlacementData(dbobj,model);

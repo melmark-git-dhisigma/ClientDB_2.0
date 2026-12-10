@@ -28,12 +28,21 @@ namespace ClientDB.Reports
     public class Logger
     {
         public static string strPath = AppDomain.CurrentDomain.BaseDirectory;
-        public static string logFilePath = strPath + @"/ErrorLog/log.txt";
+        public static string logFileDirectory = strPath + @"/ErrorLog/Errors";
+        public static string logFilePath = strPath + @"/ErrorLog/Errors/log_" + DateTime.Now.ToString("yyyy_MMMM") + ".txt";
 
         public static void LogError(string message, Exception ex = null)
         {
             try
             {
+                if (!Directory.Exists(logFileDirectory))
+                {
+                    Directory.CreateDirectory(logFileDirectory);
+                }
+                if (!System.IO.File.Exists(logFilePath))
+                {
+                    System.IO.File.Create(logFilePath);
+                }
                 using (StreamWriter writer = new StreamWriter(logFilePath, true)) 
                 {
                     writer.WriteLine("DateTime: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
