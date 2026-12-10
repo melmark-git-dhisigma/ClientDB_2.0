@@ -8227,7 +8227,6 @@ namespace ClientDB.AppFunctions
 
                         placement.Reason = model.Reason;
                         placement.AssociatedPersonnel = model.AssociatedPersonnel;
-                        placement.Location = model.LocationId;
                         placement.PlacementDepartment = model.PlacementDepartmentId;
                         placement.PlacementReason = model.PlacementReason;
 
@@ -8251,6 +8250,7 @@ namespace ClientDB.AppFunctions
 
                         Other_Functions of = new Other_Functions();
                         of.RemoveFromClass(dbobj,ClientID, Convert.ToInt32(model.LocationId), model.Id);
+                        placement.Location = model.LocationId;
 
                         dbobj.SaveChanges();
 
@@ -10693,60 +10693,77 @@ namespace ClientDB.AppFunctions
             return (h.ToString() + ":" + m.ToString());
         }
 
-        public int RemoveFromClass(BiWeeklyRCPNewEntities objData,int StudentId, int ClassId, int placementId)
+        public int RemoveFromClass(BiWeeklyRCPNewEntities objData, int StudentId, int ClassId, int placementId)
         {
-            IList<ContactNameSearchDetails> val = null;
             IList<GridListPlacement> retunmodel = new List<GridListPlacement>();
             session = (clsSession)HttpContext.Current.Session["UserSessionClient"];
 
-            var currLocationId = objData.Placements.Where(x => x.PlacementId == placementId).ToList();
+            // Get the placement being edited
+            var currentPlacement = objData.Placements
+                .Where(x => x.PlacementId == placementId
+                         && x.StudentPersonalId == StudentId)
+                .FirstOrDefault();
 
-            int? currLocation = currLocationId[0].Location;
-            if (currLocation != ClassId)
+            if (currentPlacement == null)
             {
-                try
-                {
-                    retunmodel = (from objPlacement in objData.Placements
-                                  join objLookUp in objData.LookUps on objPlacement.PlacementType equals objLookUp.LookupId
-                                  join objLkUp in objData.LookUps on objPlacement.Department equals objLkUp.LookupId
-                                  where (objPlacement.StudentPersonalId == StudentId && objPlacement.Status == 1 && objPlacement.Location == currLocation && objPlacement.PlacementId != placementId)
-                                  select new GridListPlacement
-                                  {
-                                      PlacementId = objPlacement.PlacementId,
-                                      PlacementName = objLookUp.LookupName,
-                                      Program = objLkUp.LookupName,
-                                      StartDate = objPlacement.StartDate,
-                                      EndDate = objPlacement.EndDate,
-
-
-                                  }).ToList();
-                }
-                catch (Exception exp)
-                {
-                    errorLog errlog = new errorLog();
-                    errlog.WriteToLog(exp.ToString());
-                }
-
-                if (retunmodel.Count > 0)
-                {
-                    return 0;
-                }
-                else
-                {
-                    StdtClass stdtc = new StdtClass();
-                    var result = objData.StdtClasses.Where(x => x.StdtId == StudentId && x.ClassId == currLocation && x.ActiveInd == "A").ToList();
-
-                    if (result.Count > 0)
-                    {
-                        result[0].ActiveInd = "D";
-                        objData.SaveChanges();
-                    }
-                    AssignToClass(objData,StudentId, ClassId);
-
-                    return 1;
-                }
+                return 0;
             }
-            return 0;
+
+            // Get the OLD location of the placement
+            int oldLocationId = currentPlacement.Location ?? 0;
+
+            // No location change
+            if (oldLocationId == ClassId)
+            {
+                return 0;
+            }
+
+            try
+            {
+                // Check whether another active placement still exists
+                // in the OLD location
+                bool hasOtherActivePlacement = objData.Placements.Any(
+                    x => x.StudentPersonalId == StudentId
+                      && x.Status == 1
+                      && x.Location == oldLocationId
+                      && x.PlacementId != placementId
+                );
+
+                // No other active placement uses the OLD location
+                if (!hasOtherActivePlacement)
+                {
+                    var oldStdtClass = objData.StdtClasses
+                        .Where(x => x.StdtId == StudentId
+                                 && x.ClassId == oldLocationId
+                                 && x.ActiveInd == "A")
+                        .FirstOrDefault();
+
+                    if (oldStdtClass != null)
+                    {
+                        oldStdtClass.ActiveInd = "D";
+                    }
+                }
+
+                // Make sure the NEW location has an active StdtClass
+                var newStdtClass = objData.StdtClasses
+                    .Where(x => x.StdtId == StudentId
+                             && x.ClassId == ClassId
+                             && x.ActiveInd == "A")
+                    .FirstOrDefault();
+
+                if (newStdtClass == null)
+                {
+                    AssignToClass(objData, StudentId, ClassId);
+                }
+
+                return 1;
+            }
+            catch (Exception exp)
+            {
+                errorLog errlog = new errorLog();
+                errlog.WriteToLog(exp.ToString());
+                return 0;
+            }
         }
         public int DeleteFromClass(BiWeeklyRCPNewEntities objData,int StudentId, int ClassId, int placementId)
         {

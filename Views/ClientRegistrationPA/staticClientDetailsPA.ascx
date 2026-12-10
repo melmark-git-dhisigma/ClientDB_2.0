@@ -78,7 +78,7 @@
     function DischargeClientCheck() {
         var count = parseInt('<%= Model.hdnPlacementCount %>', 10) || 0;
         if (count <= 0) {
-            alert("Cannot discharge: no active placements.");
+            alert("Must have at least one placement before discharge");
             return false;
         } else {
             return true;
@@ -287,7 +287,7 @@
         </tbody>
     </table>
                          <div id="disch" style="display:none">
-    <input id="btnDischarge" type="submit" value="Discharge Client" onClick="document.getElementById('popup').style.display = 'block';"style="display:<%=DischBtnStatus %>;float:right;border:none;width:120px !important; height:43px;font-weight:bold;font-size:small;background-repeat:no-repeat;background-position:top left;margin-top:5px; margin-right: 5px; margin-bottom: 5px;background:red !important;"/>
+    <input id="btnDischarge" type="submit" value="Discharge Client" onClick="if (!DischargeClientCheck()) return false; document.getElementById('popup').style.display = 'block';" style="display:<%=DischBtnStatus %>;float:right;border:none;width:120px !important;height:43px;font-weight:bold;font-size:small;background-repeat:no-repeat;background-position:top left;margin-top:5px;margin-right:5px;margin-bottom:5px;background:red !important;" />
     <input id="btnActivate" type="submit" value="Activate Client" onClick="document.getElementById('popup2').style.display = 'block';" style="display:<%=ActivateBtnStatus %>;float:right;border:none;width:120px !important; height:43px;font-weight:bold;font-size:small;background-repeat:no-repeat;background-position:top left;margin-top:5px; margin-right: 5px; margin-bottom: 5px;"/>
     </div>
     <input type="hidden" id="hdnPlacementCount" runat="server" value="<%= Model.hdnPlacementCount %>" 
