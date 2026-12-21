@@ -1367,12 +1367,12 @@
                     <label class="lblSpan">Phone</label><span class="nospan-align">*</span><br />
                     <%=Html.TextBoxFor(m => m.ReferralIEPPhone, Model.ReferralIEPPhone, new {  @class="validate[custom[usPhoneNumber]] usPhone",onpaste="funPaste(event);",maxlength=50 })%></td>
                 <td colspan="1">
+                    <label class="lblSpan">Extension</label><br />
+                    <%=Html.TextBoxFor(m => m.ReferralIEPExtension, Model.ReferralIEPExtension, new { @class="sd numbersOnly", maxlength=5 })%></td></tr>
+            <tr>
+                <td colspan="1">
                     <label class="lblSpan">Referring Agency</label><span class="nospan-align">*</span><br />
                     <%=Html.TextBoxFor(m => m.ReferralIEPReferringAgency, Model.ReferralIEPReferringAgency, new {  @class="sd" })%></td>
-            </tr>
-
-
-            <tr>
                 <td colspan="1">
                     <label class="lblSpan">Source Of Tuition</label><span class="nospan-align">*</span><br />
                     <%=Html.TextBoxFor(m => m.ReferralIEPSourceofTuition, Model.ReferralIEPSourceofTuition, new {  @class="sd" })%></td>
