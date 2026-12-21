@@ -1202,7 +1202,7 @@
                 if (elmId == "btnFaceSheet") {
                     $('#disch').hide();
                     $('#content').load('../ClientRegistration/ClientRegistration?data=<%= ViewBag.Param%>|Fill');
-                    $('.imgcontainer').css("display", "block");
+                    $('.imgcontainer').css("display", "none");
                     $('.imgcontainer').load('../Contact/ImageUploadPanel?edit=1');
                     $('.EditProfile').css("display", "block");
                     $('.EditProfile').val("Edit FaceSheet");

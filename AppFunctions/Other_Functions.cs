@@ -4030,6 +4030,16 @@ namespace ClientDB.AppFunctions
                 regModel.DateOfBirth = ConvertDate(student.BirthDate);
                 regModel.PlaceOfBirth = student.PlaceOfBirth;
                 regModel.Photodate = ConvertDate(student.Photodate);
+                regModel.Address =
+                        (string.IsNullOrEmpty(address.StreetName) ? "" : address.StreetName + ", ") +
+                        (string.IsNullOrEmpty(address.ApartmentType) ? "" : address.ApartmentType + ", ") +
+                        (string.IsNullOrEmpty(address.City) ? "" : address.City + ", ") +
+                        (address.StateProvince == null ? "" :
+                        dbobj.LookUps
+                        .Where(x => x.LookupId == address.StateProvince)
+                        .Select(x => x.LookupCode)
+                        .FirstOrDefault() + " ") +
+                        (string.IsNullOrEmpty(address.PostalCode) ? "" : address.PostalCode);
 
                 regModel.SelfPreservationAbilityGT = student.SelfPreservationAbilityGT;
                 regModel.SignificantBehavioralCharacteristicsGT = student.SignificantBehavioralCharacteristicsGT;
@@ -4123,13 +4133,24 @@ namespace ClientDB.AppFunctions
                 {
                     try
                     {
-                        var ContactPersonalId = dbobj.StudentContactRelationships.Where(x => x.RelationshipId == lookupId).SingleOrDefault();
-                        var EducationalSurrogate = dbobj.ContactPersonals.Where(x => x.ContactPersonalId == ContactPersonalId.ContactPersonalId).SingleOrDefault();
+                        var EducationalSurrogate = (from relationship in dbobj.StudentContactRelationships
+                                                    join contact in dbobj.ContactPersonals
+                                                    on relationship.ContactPersonalId equals contact.ContactPersonalId
+                                                    where relationship.RelationshipId == lookupId
+                                                       && contact.StudentPersonalId == StudentId
+                                                       && contact.Status == 1
+                                                    orderby relationship.ModifiedOn descending,
+                                                            relationship.CreatedOn descending,
+                                                            contact.ContactPersonalId descending
+                                                    select contact).FirstOrDefault();
 
-                        if (EducationalSurrogate.MiddleName != null)
-                            regModel.EducationalSurrogate = EducationalSurrogate.FirstName + ',' + EducationalSurrogate.MiddleName;
-                        else
-                            regModel.EducationalSurrogate = EducationalSurrogate.FirstName;
+                        if (EducationalSurrogate != null)
+                        {
+                            regModel.EducationalSurrogate =
+                                EducationalSurrogate.FirstName +
+                                (string.IsNullOrEmpty(EducationalSurrogate.MiddleName) ? "" : " " + EducationalSurrogate.MiddleName) +
+                                " " + EducationalSurrogate.LastName;
+                    }
                     }
                     catch
                     {
@@ -4154,6 +4175,16 @@ namespace ClientDB.AppFunctions
                 regModel.ReferralIEPTitle = student.IEPReferralTitle;
                 if (address != null)
                 {
+                    regModel.Address =
+                        (string.IsNullOrEmpty(address.StreetName) ? "" : address.StreetName + ", ") +
+                        (string.IsNullOrEmpty(address.ApartmentType) ? "" : address.ApartmentType + ", ") +
+                        (string.IsNullOrEmpty(address.City) ? "" : address.City + ", ") +
+                        (address.StateProvince == null ? "" :
+                        dbobj.LookUps
+                        .Where(x => x.LookupId == address.StateProvince)
+                        .Select(x => x.LookupCode)
+                        .FirstOrDefault() + " ") +
+                        (string.IsNullOrEmpty(address.PostalCode) ? "" : address.PostalCode);
                     regModel.AddressLine1 = address.ApartmentType;
                     regModel.AddressLine2 = address.StreetName;
                     regModel.AddressLine3 = address.AddressLine3;
@@ -4316,28 +4347,32 @@ namespace ClientDB.AppFunctions
                                 regModel.PrimaryPhysicianAddress = regModel.PrimaryPhysicianAddress+AddressList.PostalCode + ',';
                         }
 
-                        var StudentPersonalPA = dbobj.StudentPersonalPAs.Where(objStudentPersonalPAs => objStudentPersonalPAs.StudentPersonalId == StudentId).SingleOrDefault();
-                        var DiaganosesPA = dbobj.DiaganosesPAs.Where(objDiaganosesPAs => objDiaganosesPAs.StudentPersonalId == StudentId).SingleOrDefault();
-
                         regModel.DateOfLastPhysicalExam = ConvertDate(item.DateOfLastPhysicalExam);
-                        regModel.MedicalConditionOrDiagnosis = DiaganosesPA.Diaganoses;
-                        regModel.Allergies = StudentPersonalPA.Allergies;
                         regModel.CurrentMedications = item.CurrentMedications;
                         regModel.SelfPreservationAbility = item.SelfPreservationAbility;
                         regModel.SignificantBehaviorCharacteristics = item.SignificantBehaviorCharacteristics;
                         regModel.Capabilities = item.Capabilities;
                         regModel.Limitations = item.Limitations;
                         regModel.Preferences = item.Preferances;
+
+                    }
+                }
+                
+                var StudentPersonalPA = dbobj.StudentPersonalPAs.Where(objStudentPersonalPAs => objStudentPersonalPAs.StudentPersonalId == StudentId).SingleOrDefault();
+                regModel.Allergies = StudentPersonalPA.Allergies;
                         regModel.PrimaryNurseMT = StudentPersonalPA.PrimaryNurseMT;
                         regModel.WellnessCheckStatusMT = StudentPersonalPA.WellnessCheckStatusMT;
                         regModel.PCPNameMT = StudentPersonalPA.PCPNameMT;
                         regModel.PCPPhoneMT = StudentPersonalPA.PCPPhoneMT;
                         regModel.PCPAddressMT = StudentPersonalPA.PCPAddressMT;
 
+                var DiaganosesPA = dbobj.DiaganosesPAs.Where(objDiaganosesPAs => objDiaganosesPAs.StudentPersonalId == StudentId).SingleOrDefault();
+                if (DiaganosesPA != null)
+                {
+                regModel.MedicalConditionOrDiagnosis = DiaganosesPA.Diaganoses;
+                }
 
                     }
-                }
-            }
             catch (DbEntityValidationException dbEx)
             {
                 foreach (var validationErrors in dbEx.EntityValidationErrors)
