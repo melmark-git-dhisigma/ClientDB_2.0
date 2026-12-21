@@ -4499,6 +4499,7 @@
           <Property Name="PositionStaff10" Type="varchar" MaxLength="500" />
           <Property Name="Photodate" Type="date" />
           <Property Name="FundingCode" Type="nvarchar" MaxLength="50" />
+          <Property Name="IEPReferralExtension" Type="varchar" MaxLength="10" />
         </EntityType>
         <EntityType Name="StudentPersonalPA">
           <Key>
@@ -13238,6 +13239,7 @@
           <Property Name="PositionStaff10" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
           <Property Name="Photodate" Type="DateTime" Precision="0" />
           <Property Type="String" Name="FundingCode" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="IEPReferralExtension" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
         </EntityType>
         <EntityType Name="StudentPersonalPA">
           <Key>
@@ -19608,6 +19610,7 @@
           <EntitySetMapping Name="StudentPersonals">
             <EntityTypeMapping TypeName="MelmarkNE1NewModel.StudentPersonal">
               <MappingFragment StoreEntitySet="StudentPersonal">
+                <ScalarProperty Name="IEPReferralExtension" ColumnName="IEPReferralExtension" />
                 <ScalarProperty Name="FundingCode" ColumnName="FundingCode" />
                 <ScalarProperty Name="StudentPersonalId" ColumnName="StudentPersonalId" />
                 <ScalarProperty Name="SchoolId" ColumnName="SchoolId" />

@@ -202,6 +202,7 @@ namespace ClientDB.Models
         public virtual string ReferralIEPFullName { get; set; }
         public virtual string ReferralIEPTitle { get; set; }
         public virtual string ReferralIEPPhone { get; set; }
+        public virtual string ReferralIEPExtension { get; set; }
         public virtual string ReferralIEPReferringAgency { get; set; }
         public virtual string ReferralIEPSourceofTuition { get; set; }
 

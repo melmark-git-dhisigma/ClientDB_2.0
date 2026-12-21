@@ -530,7 +530,10 @@
                 </td>
                 <td><%=Model.ReferralIEPFullName%>, <%=Model.ReferralIEPTitle%></td>
                 <td>Phone</td>
-                <td><%=Model.ReferralIEPPhone%></td>
+                <td><%=Model.ReferralIEPPhone%>
+                     <% if (!string.IsNullOrEmpty(Model.ReferralIEPExtension))
+                         { %> x <%=Model.ReferralIEPExtension%><% } %>
+                </td>
                 </tr>
             <tr>
                 <td colspan="4"></td>

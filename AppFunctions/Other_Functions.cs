@@ -142,6 +142,7 @@ namespace ClientDB.AppFunctions
                                         join objcp in dbobj.ContactPersonals on objsar.ContactPersonalId equals objcp.ContactPersonalId
                                         join objscr in dbobj.StudentContactRelationships on objcp.ContactPersonalId equals objscr.ContactPersonalId
                                         join objlp in dbobj.LookUps on objscr.RelationshipId equals objlp.LookupId
+                                        join objlpStTemp in dbobj.LookUps on objal.StateProvince equals objlpStTemp.LookupId into stateGroup from objlpSt in stateGroup.DefaultIfEmpty()
                                         where objsp.SchoolId == sess.SchoolId && objsp.StudentPersonalId == sess.StudentId && objsar.ContactSequence == 1
                                         //&& objcp.IsEmergency == true && objcp.Status == 1
                                         && (objcp.IsEmergency == true || objcp.IsEmergencyP == true || objcp.IsEmergencyS == true || objcp.IsEmergencyT == true || objcp.IsEmergencyO == true) && objcp.Status == 1
@@ -150,8 +151,9 @@ namespace ClientDB.AppFunctions
                                         select new EmergencyContactPersonalModel
                                         {
                                             Relation = objlp.LookupName,
-                                            Name = objcp.LastName + "," + objcp.FirstName,
-                                            Address = ((objal.StreetName == null) ? "" : objal.StreetName + ",") + ((objal.ApartmentType == null) ? "" : objal.ApartmentType + ",") + ((objal.City == null) ? "" : objal.City),
+                                            Name = objcp.LastName + ", " + objcp.FirstName,
+                                            Address = ((objal.StreetName == null) ? "" : objal.StreetName + ", ") + ((objal.ApartmentType == null) ? "" : objal.ApartmentType + ", ") + ((objal.City == null) ? "" : objal.City + ", ") +
+                                            ((objlpSt == null) ? "" : objlpSt.LookupCode + " ") + ((objal.PostalCode == null) ? "" : objal.PostalCode),
                                             PrimaryLanguage = objcp.PrimaryLanguage,
                                             Phone = objal.Phone,
                                             OtherPhone = objal.OtherPhone,
@@ -731,6 +733,7 @@ namespace ClientDB.AppFunctions
                         sp.LocalId = "STD" + maxID;
                         sp.IEPReferralFullName = model.ReferralIEPFullName;
                         sp.IEPReferralPhone = model.ReferralIEPPhone;
+                        sp.IEPReferralExtension = model.ReferralIEPExtension;
                         sp.IEPReferralReferrinAgency = model.ReferralIEPReferringAgency;
                         sp.IEPReferralSourceofTuition = model.ReferralIEPSourceofTuition;
                         sp.IEPReferralTitle = model.ReferralIEPTitle;
@@ -1128,6 +1131,7 @@ namespace ClientDB.AppFunctions
                         sp.MelmarkNewEnglandsFollowUpResponsibilities = model.MelmarkNewEnglandsFollowUpResponsibilities;
                         sp.IEPReferralFullName = model.ReferralIEPFullName;
                         sp.IEPReferralPhone = model.ReferralIEPPhone;
+                        sp.IEPReferralExtension = model.ReferralIEPExtension;
                         sp.IEPReferralReferrinAgency = model.ReferralIEPReferringAgency;
                         sp.IEPReferralSourceofTuition = model.ReferralIEPSourceofTuition;
                         sp.IEPReferralTitle = model.ReferralIEPTitle;
@@ -1801,6 +1805,7 @@ namespace ClientDB.AppFunctions
 
                         sp.IEPReferralFullName = model.ReferralIEPFullName;
                         sp.IEPReferralPhone = model.ReferralIEPPhone;
+                        sp.IEPReferralExtension = model.ReferralIEPExtension;
                         sp.IEPReferralReferrinAgency = model.ReferralIEPReferringAgency;
                         sp.IEPReferralSourceofTuition = model.ReferralIEPSourceofTuition;
                         sp.IEPReferralTitle = model.ReferralIEPTitle;
@@ -2602,6 +2607,7 @@ namespace ClientDB.AppFunctions
 
                         sp.IEPReferralFullName = model.ReferralIEPFullName;
                         sp.IEPReferralPhone = model.ReferralIEPPhone;
+                        sp.IEPReferralExtension = model.ReferralIEPExtension;
                         sp.IEPReferralReferrinAgency = model.ReferralIEPReferringAgency;
                         sp.IEPReferralSourceofTuition = model.ReferralIEPSourceofTuition;
                         sp.IEPReferralTitle = model.ReferralIEPTitle;
@@ -4151,6 +4157,8 @@ namespace ClientDB.AppFunctions
                                 (string.IsNullOrEmpty(EducationalSurrogate.MiddleName) ? "" : " " + EducationalSurrogate.MiddleName) +
                                 " " + EducationalSurrogate.LastName;
                     }
+                        else
+                            regModel.EducationalSurrogate = "N/A";
                     }
                     catch
                     {
@@ -4170,6 +4178,7 @@ namespace ClientDB.AppFunctions
                 regModel.MelmarkNewEnglandsFollowUpResponsibilities = student.MelmarkNewEnglandsFollowUpResponsibilities;
                 regModel.ReferralIEPFullName = student.IEPReferralFullName;
                 regModel.ReferralIEPPhone = student.IEPReferralPhone;
+                regModel.ReferralIEPExtension = student.IEPReferralExtension;
                 regModel.ReferralIEPReferringAgency = student.IEPReferralReferrinAgency;
                 regModel.ReferralIEPSourceofTuition = student.IEPReferralSourceofTuition;
                 regModel.ReferralIEPTitle = student.IEPReferralTitle;
@@ -5195,6 +5204,7 @@ namespace ClientDB.AppFunctions
 
                 regModel.ReferralIEPFullName = student.IEPReferralFullName;
                 regModel.ReferralIEPPhone = student.IEPReferralPhone;
+                regModel.ReferralIEPExtension = student.IEPReferralExtension;
                 regModel.ReferralIEPReferringAgency = student.IEPReferralReferrinAgency;
                 regModel.ReferralIEPSourceofTuition = student.IEPReferralSourceofTuition;
                 regModel.ReferralIEPTitle = student.IEPReferralTitle;
