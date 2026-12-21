@@ -53,6 +53,7 @@ namespace ClientDB.Models
         public virtual string CaseManagerEducational { get; set; }
         public virtual string EducationalSurrogate { get; set; }
         public virtual IEnumerable<SelectListItem> AddressList { get; set; }
+        public  virtual string Address { get; set; }
         public virtual int AddressID { get; set; }
         public virtual string studCounty { get; set; }
         public virtual string AddressLine1 { get; set; }
